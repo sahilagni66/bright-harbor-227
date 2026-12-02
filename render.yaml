@@ -7,9 +7,9 @@ services:
     dockerfilePath: ./Dockerfile
     envVars:
       - key: SESSION
-        value: ""
+        value: "RGNK~nw4G0XfW"
       - key: RENDER_API_KEY
-        value: ""
+        value: "rnd_kWt7MYfYPXlXPa6MMfunARGcKx9q"
       - key: DATABASE_URL
         fromDatabase:
           name: raganork-db
