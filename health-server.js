@@ -23,7 +23,11 @@ server.listen(port, "0.0.0.0", () => {
 
   app.on("exit", (code, signal) => {
     server.close(() => {
-      process.exit(code ?? (signal ? 1 : 0));
+      // Graceful shutdown signals (SIGINT/SIGTERM) should exit cleanly with code 0
+      if (signal === "SIGINT" || signal === "SIGTERM") {
+        process.exit(0);
+      }
+      process.exit(code ?? 1);
     });
   });
 });
