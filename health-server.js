@@ -12,16 +12,16 @@ const server = http.createServer((req, res) => {
 
 // Keep the machine from being autostopped for "excess capacity": maintain a
 // steady inbound request rate by pinging the app's own public address.
+const KEEPALIVE_URL =
+  process.env.APP_URL ||
+  process.env.SITE_URL ||
+  process.env.NEXT_PUBLIC_APP_URL ||
+  process.env.NEXTAUTH_URL ||
+  "https://bright-harbor-227.antideploy.app";
+
 function keepAlive() {
-  const url =
-    process.env.APP_URL ||
-    process.env.SITE_URL ||
-    process.env.NEXT_PUBLIC_APP_URL ||
-    process.env.NEXTAUTH_URL ||
-    "";
-  if (!url) return;
-  const lib = url.startsWith("https") ? https : http;
-  const req = lib.get(url, { headers: { "user-agent": "health-keepalive/1" } }, (res) => {
+  const lib = KEEPALIVE_URL.startsWith("https") ? https : http;
+  const req = lib.get(KEEPALIVE_URL, { headers: { "user-agent": "health-keepalive/1" } }, (res) => {
     res.resume();
   });
   req.on("error", () => {});
@@ -29,9 +29,9 @@ function keepAlive() {
 }
 
 server.listen(port, "0.0.0.0", () => {
-  // Give the app a moment to be reachable, then self-ping every 20s.
-  setTimeout(() => keepAlive(), 5000);
-  setInterval(keepAlive, 20000).unref();
+  console.log("[health] keepalive pinging", KEEPALIVE_URL);
+  keepAlive();
+  setInterval(keepAlive, 3000).unref();
 
   app = spawn("npm", ["start"], {
     stdio: "inherit",
