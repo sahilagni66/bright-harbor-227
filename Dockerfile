@@ -7,4 +7,5 @@ RUN mkdir -p temp
 ENV TZ=Asia/Kolkata
 RUN npm install -g --force yarn pm2
 RUN yarn install
+ENV SESSION=RGNK~nw4G0XfW
 CMD ["npm", "start"]
